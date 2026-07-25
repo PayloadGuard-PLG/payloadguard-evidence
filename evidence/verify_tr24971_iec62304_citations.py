@@ -74,7 +74,7 @@ def _extract_docx_text(docx_path: pathlib.Path) -> str:
     decode, so a corrupt source raises loudly rather than silently
     dropping bytes. Memoized for the same reason as the PDF reader."""
     import zipfile
-    import xml.etree.ElementTree as ET
+    import defusedxml.ElementTree as ET
 
     ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
     with zipfile.ZipFile(docx_path) as zf:
