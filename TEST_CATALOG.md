@@ -14,7 +14,7 @@ the generator actually produces against the committed test suite —
 the same discipline `evidence/cli.py`'s own tests already apply to
 the traceability matrices.
 
-**Total: 366 test functions across 45 categories.**
+**Total: 370 test functions across 45 categories.**
 Counts test *functions*, not pytest's collected test-case count -
 a `@pytest.mark.parametrize`-decorated function is one row here
 (one description, one code location) even though pytest runs it as
@@ -140,12 +140,16 @@ for the actual collected-case count.
 
 | Test | Description | Code |
 |---|---|---|
-| `test_parses_real_committed_clean_capture` | Parses real committed clean capture. | `tests/test_dafny_adapter.py:28` |
-| `test_refuses_real_committed_broken_capture` | The real broken capture fails on exit code alone (Dafny exits 4 on a postcondition failure, confirmed in KNOWN_LIMITATIONS.md Gate C1) - refused at the cheapest, most definitive check before the summary line is ever par… | `tests/test_dafny_adapter.py:43` |
-| `test_refuses_nonzero_exit_code_before_parsing_output` | Refuses nonzero exit code before parsing output. | `tests/test_dafny_adapter.py:55` |
-| `test_refuses_missing_summary_line` | A crash, a timeout, or a subcommand that never attempted verification (confirmed real: `dafny audit` prints exactly "Dafny program verifier did not attempt verification" on some inputs) must be refused, not silently tre… | `tests/test_dafny_adapter.py:61` |
-| `test_false_zero_guard_is_not_fooled_by_a_substring_trap` | The core false-zero property: a literal "0 errors" substring appearing anywhere else in the output must not cause a false accept - only the verifier's own summary line's parsed count matters. | `tests/test_dafny_adapter.py:73` |
-| `test_producing_a_proven_result_does_not_reopen_the_matrix_gate` | Belt and suspenders: even after constructing a real PROVEN VerificationResult via this adapter, assert_no_realized_proven still hard-blocks PROVEN from ever appearing in a rendered matrix row - Gate C2 (not built) is wh… | `tests/test_dafny_adapter.py:89` |
+| `test_parses_real_committed_clean_capture` | Parses real committed clean capture. | `tests/test_dafny_adapter.py:29` |
+| `test_refuses_real_committed_broken_capture` | The real broken capture fails on exit code alone (Dafny exits 4 on a postcondition failure, confirmed in KNOWN_LIMITATIONS.md Gate C1) - refused at the cheapest, most definitive check before the summary line is ever par… | `tests/test_dafny_adapter.py:44` |
+| `test_refuses_nonzero_exit_code_before_parsing_output` | Refuses nonzero exit code before parsing output. | `tests/test_dafny_adapter.py:56` |
+| `test_refuses_missing_summary_line` | A crash, a timeout, or a subcommand that never attempted verification (confirmed real: `dafny audit` prints exactly "Dafny program verifier did not attempt verification" on some inputs) must be refused, not silently tre… | `tests/test_dafny_adapter.py:62` |
+| `test_false_zero_guard_is_not_fooled_by_a_substring_trap` | The core false-zero property: a literal "0 errors" substring appearing anywhere else in the output must not cause a false accept - only the verifier's own summary line's parsed count matters. | `tests/test_dafny_adapter.py:74` |
+| `test_producing_a_proven_result_does_not_reopen_the_matrix_gate` | Belt and suspenders: even after constructing a real PROVEN VerificationResult via this adapter, assert_no_realized_proven still hard-blocks PROVEN from ever appearing in a rendered matrix row - Gate C2 (not built) is wh… | `tests/test_dafny_adapter.py:90` |
+| `test_new_solver_pinned_manifest_accepted` | New solver pinned manifest accepted. | `tests/test_dafny_adapter.py:142` |
+| `test_solver_fields_inconsistent_with_command_refused` | Solver fields inconsistent with command refused. | `tests/test_dafny_adapter.py:148` |
+| `test_legacy_manifest_flagged_solver_unrecorded` | Legacy manifest flagged solver unrecorded. | `tests/test_dafny_adapter.py:160` |
+| `test_runner_refuses_undetermined_solver` | Runner refuses undetermined solver. | `tests/test_dafny_adapter.py:166` |
 
 ## Dafny Isolate (`tests/test_dafny_isolate.py`)
 
