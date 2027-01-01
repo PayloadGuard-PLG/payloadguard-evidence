@@ -4,6 +4,8 @@ Standing rule (Phase B working principle): open questions are resolved at
 the gate where they are hit, documented inline; anything not resolvable in
 a session is named here with a reason — never silently dropped.
 
+**Renal proof is solver-version sensitive (found 2027-01-01, commit `097f43a`).** `examples/renal_adjustment/renal_adjustment.dfy` verifies clean (7 verified, 0 errors) under Dafny 4.11.0 with bundled Z3 4.14.1, and reproducibly fails (6 verified, 1 error, exit 4) under Dafny's default solver selection and explicit bundled Z3 4.12.1. The unproved postcondition is `CockcroftGaultCrClMlPerMin(...) > 0.0` on the `if isFemale then base * 0.85 else base` return path. Reproduced three times; a 120-second verification-time limit did not change the result. Captures recording only the Dafny version are underdetermined, because the Dafny 4.11.0 release bundles both Z3 versions. New captures must record solver name, exact version, and solver-path selection; captures without those fields are solver-unrecorded and must not be read as solver-pinned.
+
 **Role correction, 2026-07-22 — governs every "Clinical SME" mention
 below.** Where this file (including the preserved prior entries) names a
 "Clinical SME," that is superseded: the determination preparer /
