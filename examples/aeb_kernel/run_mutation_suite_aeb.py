@@ -32,6 +32,7 @@ from evidence.dafny_mutate import (
     generate_ror_mutants,
 )
 from evidence.dafny_spec_lint import check_precondition_satisfiability
+from evidence.gate_c5_runner import mutation_solver_fields
 
 HERE = pathlib.Path(__file__).parent
 TARGET = HERE / "aeb_kernel.dfy"
@@ -129,6 +130,8 @@ def main():
                 "original_clause": None,
                 "mutated_clause": None,
                 "description": f"LVR generation for {func_name} could not proceed",
+                "site_start": None,
+                "site_end": None,
                 "outcome": "blocked_lvr_clause_literal",
                 "detail": str(e),
             })
@@ -141,6 +144,8 @@ def main():
                 "original_clause": m.original_clause,
                 "mutated_clause": m.mutated_clause,
                 "description": m.description,
+                "site_start": m.site_start,
+                "site_end": m.site_end,
             }
             if m.filtered_reason:
                 record["outcome"] = _filtered_outcome(m.filtered_reason)
@@ -201,6 +206,7 @@ def main():
         "functions": list(FUNCTIONS),
         "total_mutants": len(records),
         "counts": counts,
+        **mutation_solver_fields(),
     }
     (HERE / "run_manifest_mutation_aeb.json").write_text(json.dumps(manifest, indent=2) + "\n")
 

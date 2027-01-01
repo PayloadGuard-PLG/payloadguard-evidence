@@ -103,7 +103,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent))
 # isolated unit verifies clean at baseline), adding the guarantee without
 # changing any outcome. `_classify` is reused from the shared runner so
 # the STP escalation below classifies exactly as the bare pass does.
-from evidence.gate_c5_runner import _classify, dafny_version, mutants_with_outcomes
+from evidence.gate_c5_runner import _classify, dafny_version, mutants_with_outcomes, mutation_solver_fields
 
 HERE = pathlib.Path(__file__).parent
 TARGET = HERE / "drug_interaction_checker.dfy"
@@ -251,6 +251,7 @@ def main():
         "functions": [f for f, _ in FUNCTIONS],
         "total_mutants": len(records),
         "counts": counts,
+        **mutation_solver_fields(),
     }
     (HERE / "run_manifest_mutation_ddi.json").write_text(json.dumps(manifest, indent=2) + "\n")
 

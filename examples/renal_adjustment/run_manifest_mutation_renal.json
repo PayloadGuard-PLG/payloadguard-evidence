@@ -6,7 +6,7 @@
     "verify",
     "<mutant>.dfy"
   ],
-  "started_utc": "2026-07-19T21:02:49.700411+00:00",
+  "started_utc": "2027-01-01T14:58:33.973997+00:00",
   "target": "renal_adjustment.dfy",
   "functions": [
     "RoundHalfUp",
@@ -17,14 +17,20 @@
     "CockcroftGaultCrClMlPerMin",
     "AssessRenalFunctionFromInputs"
   ],
-  "total_mutants": 504,
+  "total_mutants": 527,
   "counts": {
-    "killed": 294,
+    "killed": 304,
     "filtered_static": 74,
     "filtered_chain_incompatible": 28,
-    "survived": 53,
-    "filtered_ar_group_incompatible": 9,
+    "survived": 63,
+    "filtered_ar_group_incompatible": 12,
     "filtered_magnitude_implied": 36,
     "unclassifiable": 10
-  }
+  },
+  "solver_name": "z3",
+  "dafny_build_hash": "fcb2042d6d043a2634f0854338c08feeaaaf4ae2",
+  "verification_time_limit_seconds": null,
+  "solver_version": "4.12.1",
+  "solver_path_selection": "default",
+  "solver_path": null
 }

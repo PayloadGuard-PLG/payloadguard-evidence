@@ -71,6 +71,12 @@ class VerificationResult:
     # None for CrossHair/pytest-backed records, which have no equivalent
     # ambiguity to guard against.
     verifier_completion_status: Optional[str] = None
+    # Solver pinning (2027-01-01): "solver-pinned" when the capture
+    # manifest records solver name/version/selection (see
+    # evidence/dafny_solver.py), "solver-unrecorded" for legacy captures
+    # predating those fields - absence is the marker, never backfilled.
+    # None for non-Dafny records.
+    solver_recording: Optional[str] = None
 
 @dataclass
 class RequirementBinding:

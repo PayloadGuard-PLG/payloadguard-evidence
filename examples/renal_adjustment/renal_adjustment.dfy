@@ -221,6 +221,12 @@ function AssessRenalFunction(formula: Formula, renalFunctionValue: real): RenalA
 // the unrounded exact fraction rather than the rounded 1.23/1.04, so no
 // rounding decision is baked into a "proven" artifact that the source
 // itself never made.
+// Solver-version hardening (2027-01-01): the assertions in the body below
+// decompose the positivity argument so it does not depend on one Z3
+// version's float reasoning. Z3 4.12.1 does not prove the > 0.0
+// postcondition from the body as originally written; Z3 4.14.1 does.
+// See KNOWN_LIMITATIONS.md. (Comment kept outside the body: Gate C5's
+// mutation locator refuses bodies containing // comments.)
 function CockcroftGaultCrClMlPerMin(ageYears: int, weightKg: real, isFemale: bool, serumCreatinineUmolPerL: real): real
   requires 0 <= ageYears < 140
   requires weightKg > 0.0
@@ -230,6 +236,10 @@ function CockcroftGaultCrClMlPerMin(ageYears: int, weightKg: real, isFemale: boo
   ensures isFemale ==> CockcroftGaultCrClMlPerMin(ageYears, weightKg, isFemale, serumCreatinineUmolPerL) == ((140 - ageYears) as real) * weightKg * 88.4 / (72.0 * serumCreatinineUmolPerL) * 0.85
 {
   var base := ((140 - ageYears) as real) * weightKg * 88.4 / (72.0 * serumCreatinineUmolPerL);
+  assert ((140 - ageYears) as real) > 0.0;
+  assert weightKg * 88.4 > 0.0;
+  assert 72.0 * serumCreatinineUmolPerL > 0.0;
+  assert base > 0.0;
   if isFemale then base * 0.85 else base
 }
 

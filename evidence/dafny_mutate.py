@@ -107,6 +107,8 @@ Mutant = namedtuple(
         "description",
         "mutated_source",  # the FULL .dfy source text, one clause changed
         "filtered_reason",  # None, or why pass 1 discards it before verification
+        "site_start",  # char offset in original source; distinguishes duplicate descriptions
+        "site_end",
     ],
 )
 
@@ -607,6 +609,8 @@ def _generate_token_mutants(
                             ),
                             mutated_source=mutated_source,
                             filtered_reason=filtered_reason,
+                            site_start=abs_start,
+                            site_end=abs_end,
                         )
                     )
     return mutants
@@ -665,6 +669,8 @@ def _generate_function_body_aor_mutants(source, function_name):
                         if incompatible
                         else None
                     ),
+                    site_start=abs_start,
+                    site_end=abs_end,
                 )
             )
     return mutants
@@ -716,6 +722,8 @@ def generate_lvr_mutants(source, method_name, function_name=None):
                             filtered_reason=(
                                 f"magnitude-implied ({keyword})" if trivial else None
                             ),
+                            site_start=abs_start,
+                            site_end=abs_end,
                         )
                     )
     if function_name is not None:
@@ -742,6 +750,8 @@ def _generate_function_body_lvr_mutants(source, function_name):
                     ),
                     mutated_source=mutated_source,
                     filtered_reason=None,
+                    site_start=abs_start,
+                    site_end=abs_end,
                 )
             )
     return mutants
@@ -766,6 +776,8 @@ def generate_coi_mutants(source, method_name):
                 description=f"COI: negate ensures clause {code_text!r}",
                 mutated_source=mutated_source,
                 filtered_reason=None,
+                site_start=code_start,
+                site_end=code_end,
             )
         )
     return mutants

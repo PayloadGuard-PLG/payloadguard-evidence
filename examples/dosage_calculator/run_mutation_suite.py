@@ -31,7 +31,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent))
 # CalculateHourlyDose has no in-file callers, so isolation coincides with
 # whole-file verification here, adding the guarantee without changing any
 # outcome. See evidence/gate_c5_runner.py.
-from evidence.gate_c5_runner import dafny_version, mutants_with_outcomes
+from evidence.gate_c5_runner import dafny_version, mutants_with_outcomes, mutation_solver_fields
 
 HERE = pathlib.Path(__file__).parent
 TARGET = HERE / "dosage.dfy"
@@ -88,6 +88,7 @@ def main():
         "method": METHOD,
         "total_mutants": len(records),
         "counts": counts,
+        **mutation_solver_fields(),
     }
     (HERE / "run_manifest_mutation.json").write_text(json.dumps(manifest, indent=2) + "\n")
 

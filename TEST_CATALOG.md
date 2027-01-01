@@ -14,7 +14,7 @@ the generator actually produces against the committed test suite —
 the same discipline `evidence/cli.py`'s own tests already apply to
 the traceability matrices.
 
-**Total: 366 test functions across 45 categories.**
+**Total: 371 test functions across 45 categories.**
 Counts test *functions*, not pytest's collected test-case count -
 a `@pytest.mark.parametrize`-decorated function is one row here
 (one description, one code location) even though pytest runs it as
@@ -140,12 +140,17 @@ for the actual collected-case count.
 
 | Test | Description | Code |
 |---|---|---|
-| `test_parses_real_committed_clean_capture` | Parses real committed clean capture. | `tests/test_dafny_adapter.py:28` |
-| `test_refuses_real_committed_broken_capture` | The real broken capture fails on exit code alone (Dafny exits 4 on a postcondition failure, confirmed in KNOWN_LIMITATIONS.md Gate C1) - refused at the cheapest, most definitive check before the summary line is ever par… | `tests/test_dafny_adapter.py:43` |
-| `test_refuses_nonzero_exit_code_before_parsing_output` | Refuses nonzero exit code before parsing output. | `tests/test_dafny_adapter.py:55` |
-| `test_refuses_missing_summary_line` | A crash, a timeout, or a subcommand that never attempted verification (confirmed real: `dafny audit` prints exactly "Dafny program verifier did not attempt verification" on some inputs) must be refused, not silently tre… | `tests/test_dafny_adapter.py:61` |
-| `test_false_zero_guard_is_not_fooled_by_a_substring_trap` | The core false-zero property: a literal "0 errors" substring appearing anywhere else in the output must not cause a false accept - only the verifier's own summary line's parsed count matters. | `tests/test_dafny_adapter.py:73` |
-| `test_producing_a_proven_result_does_not_reopen_the_matrix_gate` | Belt and suspenders: even after constructing a real PROVEN VerificationResult via this adapter, assert_no_realized_proven still hard-blocks PROVEN from ever appearing in a rendered matrix row - Gate C2 (not built) is wh… | `tests/test_dafny_adapter.py:89` |
+| `test_parses_real_committed_clean_capture` | Parses real committed clean capture. | `tests/test_dafny_adapter.py:29` |
+| `test_refuses_real_committed_broken_capture` | The real broken capture fails on exit code alone (Dafny exits 4 on a postcondition failure, confirmed in KNOWN_LIMITATIONS.md Gate C1) - refused at the cheapest, most definitive check before the summary line is ever par… | `tests/test_dafny_adapter.py:44` |
+| `test_refuses_nonzero_exit_code_before_parsing_output` | Refuses nonzero exit code before parsing output. | `tests/test_dafny_adapter.py:56` |
+| `test_refuses_missing_summary_line` | A crash, a timeout, or a subcommand that never attempted verification (confirmed real: `dafny audit` prints exactly "Dafny program verifier did not attempt verification" on some inputs) must be refused, not silently tre… | `tests/test_dafny_adapter.py:62` |
+| `test_false_zero_guard_is_not_fooled_by_a_substring_trap` | The core false-zero property: a literal "0 errors" substring appearing anywhere else in the output must not cause a false accept - only the verifier's own summary line's parsed count matters. | `tests/test_dafny_adapter.py:74` |
+| `test_producing_a_proven_result_does_not_reopen_the_matrix_gate` | Belt and suspenders: even after constructing a real PROVEN VerificationResult via this adapter, assert_no_realized_proven still hard-blocks PROVEN from ever appearing in a rendered matrix row - Gate C2 (not built) is wh… | `tests/test_dafny_adapter.py:90` |
+| `test_new_solver_pinned_manifest_accepted` | New solver pinned manifest accepted. | `tests/test_dafny_adapter.py:142` |
+| `test_solver_fields_inconsistent_with_command_refused` | Solver fields inconsistent with command refused. | `tests/test_dafny_adapter.py:148` |
+| `test_legacy_manifest_flagged_solver_unrecorded` | Legacy manifest flagged solver unrecorded. | `tests/test_dafny_adapter.py:160` |
+| `test_runner_refuses_undetermined_solver` | Runner refuses undetermined solver. | `tests/test_dafny_adapter.py:166` |
+| `test_vacuous_zero_verified_capture_is_refused` | 0 verified, 0 errors discharges no verification task; it must not bind PROVEN (README Gate C1 N > 0 claim, enforced 2027-01-01). | `tests/test_dafny_adapter.py:176` |
 
 ## Dafny Isolate (`tests/test_dafny_isolate.py`)
 
@@ -530,14 +535,14 @@ for the actual collected-case count.
 |---|---|---|
 | `test_report_total_and_outcome_counts` | Report total and outcome counts. | `tests/test_renal_mutation_report.py:36` |
 | `test_verified_mutants_are_recorded_as_isolated` | Every mutant that reached real Dafny verification (i.e. | `tests/test_renal_mutation_report.py:56` |
-| `test_survivors_are_all_antecedent_narrowing_on_a_one_way_implication` | Category 1 (33 of 53 survivors): ROR/LVR mutations that NARROW the antecedent of a one-way `==>` ensures clause (e.g. | `tests/test_renal_mutation_report.py:68` |
-| `test_survivors_are_all_requires_clause_weakenings_not_load_bearing` | Category 2 (17 of 53 survivors): ROR/LVR mutations to a `requires` clause that Dafny's real verifier can still satisfy under the weakened precondition, because the specific `ensures` clauses proven for that function don… | `tests/test_renal_mutation_report.py:90` |
-| `test_round_half_up_aor_survivor_is_the_one_named_exception` | Category 3 (1 of 53 survivors): RoundHalfUp's self-referential ensures clause (`(RoundHalfUp(x) as real) - 0.5 <= x < ...`) survives a `-` -> `*` mutation for a coincidental numeric reason (the mutated lower bound is lo… | `tests/test_renal_mutation_report.py:118` |
-| `test_round_half_up_ensures_lvr_widening_survivors_are_the_named_pair` | Category 4 (2 of 53 survivors): now that the LVR generator covers RoundHalfUp's arithmetic-embedded ensures literal (fix 4a), widening the rounding tolerance `0.5 -> 0.51` in `(RoundHalfUp(x) as real) - 0.5 <= x < (Roun… | `tests/test_renal_mutation_report.py:133` |
-| `test_all_53_survivors_accounted_for_by_the_four_named_categories` | No survivor should exist outside the four categories above - a future spec change producing a genuinely new, unexplained survivor must fail this test, not blend into an unexamined total. | `tests/test_renal_mutation_report.py:152` |
-| `test_unclassifiable_results_are_all_the_named_lor_ambiguity_gap` | Real, named engine limitation (2026-07-09), not fixed: SelectFormula's ensures clause antecedent is a flat, unparenthesized run of six `\|\|` terms; mutating any one `\|\|` to `&&` produces Dafny's own genuine 'Ambiguous us… | `tests/test_renal_mutation_report.py:171` |
-| `test_no_mutant_touches_a_function_body_other_than_the_two_named` | AOR/LVR body mutation is scoped to exactly RoundHalfUp and CockcroftGaultCrClMlPerMin - the only two functions with arithmetic operators or numeric literals in their own bodies (see run_mutation_suite_renal.py's module… | `tests/test_renal_mutation_report.py:186` |
-| `test_run_manifest_records_real_dafny_version_and_matching_counts` | Run manifest records real dafny version and matching counts. | `tests/test_renal_mutation_report.py:198` |
+| `test_survivors_are_all_antecedent_narrowing_on_a_one_way_implication` | Category 1 (33 of 63 survivors): ROR/LVR mutations that NARROW the antecedent of a one-way `==>` ensures clause (e.g. | `tests/test_renal_mutation_report.py:68` |
+| `test_survivors_are_all_non_load_bearing_precondition_mutations` | Category 2 (17 of 63 survivors): non-load-bearing precondition mutations. | `tests/test_renal_mutation_report.py:90` |
+| `test_round_half_up_aor_survivor_is_the_one_named_exception` | Category 3 (1 of 63 survivors): RoundHalfUp's self-referential ensures clause (`(RoundHalfUp(x) as real) - 0.5 <= x < ...`) survives a `-` -> `*` mutation for a coincidental numeric reason (the mutated lower bound is lo… | `tests/test_renal_mutation_report.py:118` |
+| `test_round_half_up_ensures_lvr_widening_survivors_are_the_named_pair` | Category 4 (2 of 63 survivors): now that the LVR generator covers RoundHalfUp's arithmetic-embedded ensures literal (fix 4a), widening the rounding tolerance `0.5 -> 0.51` in `(RoundHalfUp(x) as real) - 0.5 <= x < (Roun… | `tests/test_renal_mutation_report.py:136` |
+| `test_all_63_survivors_accounted_for_by_the_five_named_categories` | No survivor should exist outside the five categories above - a future spec change producing a genuinely new, unexplained survivor must fail this test, not blend into an unexamined total. | `tests/test_renal_mutation_report.py:155` |
+| `test_unclassifiable_results_are_all_the_named_lor_ambiguity_gap` | Real, named engine limitation (2026-07-09), not fixed: SelectFormula's ensures clause antecedent is a flat, unparenthesized run of six `\|\|` terms; mutating any one `\|\|` to `&&` produces Dafny's own genuine 'Ambiguous us… | `tests/test_renal_mutation_report.py:206` |
+| `test_no_mutant_touches_a_function_body_other_than_the_two_named` | AOR/LVR body mutation is scoped to exactly RoundHalfUp and CockcroftGaultCrClMlPerMin - the only two functions with arithmetic operators or numeric literals in their own bodies (see run_mutation_suite_renal.py's module… | `tests/test_renal_mutation_report.py:221` |
+| `test_run_manifest_records_real_dafny_version_and_matching_counts` | Run manifest records real dafny version and matching counts. | `tests/test_renal_mutation_report.py:233` |
 
 ## Single Evidence Type (`tests/test_single_evidence_type.py`)
 

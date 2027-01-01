@@ -30,6 +30,7 @@ HERE = pathlib.Path(__file__).parent
 REPO_ROOT = HERE.parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 from evidence.dafny_adapter import parse_dafny_capture  # noqa: E402
+from evidence.dafny_solver import solver_manifest_fields  # noqa: E402
 
 DRIVER = HERE / "dosage_differential_driver.dfy"
 
@@ -55,6 +56,7 @@ def _run_dafny_driver() -> dict:
     manifest = {
         "tool": "dafny",
         "tool_version": _dafny_version(),
+        **solver_manifest_fields(cmd, _dafny_version()),
         "command": cmd,
         "exit_code": proc.returncode,
         "started_utc": started,

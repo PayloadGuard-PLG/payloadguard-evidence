@@ -35,6 +35,7 @@ import subprocess
 import tempfile
 
 from evidence.dafny_adapter import _INCOMPLETE_MARKERS, _SUMMARY_RE
+from evidence.dafny_solver import solver_manifest_fields
 from evidence.dafny_isolate import (
     _parse_decls,
     _referenced_funcs,
@@ -56,6 +57,14 @@ _PARSE_ERROR_RE = re.compile(r"^.*: Error: .*$", re.MULTILINE)
 def dafny_version():
     r = subprocess.run(["dafny", "--version"], capture_output=True, text=True)
     return r.stdout.strip() or r.stderr.strip()
+
+
+def mutation_solver_fields():
+    """Solver fields for a Gate C5 run manifest. Mutants are verified with
+    the default solver selection, so pin that selection exactly as Dafny
+    capture manifests do; refuse rather than write an underdetermined
+    mutation manifest."""
+    return solver_manifest_fields(["dafny", "verify", "<mutant>.dfy"], dafny_version())
 
 
 def _classify(raw_output, exit_code):
@@ -195,6 +204,8 @@ def mutants_with_outcomes(source, function_name, body_arithmetic=False,
             "original_clause": None,
             "mutated_clause": None,
             "description": f"LVR generation for {function_name} could not proceed",
+            "site_start": None,
+            "site_end": None,
             "outcome": "blocked_lvr_clause_literal",
             "detail": str(e),
         })
@@ -207,6 +218,8 @@ def mutants_with_outcomes(source, function_name, body_arithmetic=False,
             "original_clause": m.original_clause,
             "mutated_clause": m.mutated_clause,
             "description": m.description,
+            "site_start": m.site_start,
+            "site_end": m.site_end,
         }
         if m.filtered_reason:
             record["outcome"] = _filtered_outcome(m.filtered_reason)
@@ -311,7 +324,7 @@ def run_gate_c5(filepath, function_name, body_arithmetic=False):
         or r["outcome"] == "blocked_lvr_clause_literal"
     )
     survivors = [
-        {k: r[k] for k in ("operator", "keyword", "original_clause", "mutated_clause", "description")}
+        {k: r[k] for k in ("operator", "keyword", "original_clause", "mutated_clause", "description", "site_start", "site_end")}
         for r in records
         if r["outcome"] == "survived"
     ]

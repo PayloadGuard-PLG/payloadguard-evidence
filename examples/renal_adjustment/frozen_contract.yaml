@@ -105,7 +105,8 @@ declarations:
   - isFemale ==> CockcroftGaultCrClMlPerMin ( ageYears , weightKg , isFemale , serumCreatinineUmolPerL
     ) == ( ( 140 - ageYears ) as real ) * weightKg * 88.4 / ( 72.0 * serumCreatinineUmolPerL ) * 0.85
   body: '{ var base := ( ( 140 - ageYears ) as real ) * weightKg * 88.4 / ( 72.0 * serumCreatinineUmolPerL
-    ) ; if isFemale then base * 0.85 else base }'
+    ) ; assert ( ( 140 - ageYears ) as real ) > 0.0 ; assert weightKg * 88.4 > 0.0 ; assert 72.0 *
+    serumCreatinineUmolPerL > 0.0 ; assert base > 0.0 ; if isFemale then base * 0.85 else base }'
 - kind: function
   name: AssessRenalFunctionFromInputs
   signature: 'function AssessRenalFunctionFromInputs ( isDirectActingOralAnticoagulant : bool , isOnNephrotoxicDrug
