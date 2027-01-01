@@ -1,0 +1,74 @@
+name: Dafny solver matrix
+
+# Two-solver detection for the renal solver-version sensitivity found
+# 2027-01-01 (KNOWN_LIMITATIONS.md): Dafny 4.11.0 bundles Z3 4.12.1 and
+# 4.14.1, and renal_adjustment.dfy verified under one, not the other.
+# Separate from tests.yml, which deliberately installs no Dafny binary
+# and reads committed captures - that posture stays.
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: dafny verify (z3 ${{ matrix.z3 }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        z3: ["4.12.1", "4.14.1"]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
+
+      - name: Install pinned Dafny 4.11.0
+        env:
+          DAFNY_ARCHIVE_URL: https://github.com/dafny-lang/dafny/releases/download/v4.11.0/dafny-4.11.0-x64-ubuntu-22.04.zip
+          DAFNY_ARCHIVE_SHA256: a46a9ff7cdd720f7955854c78e95df13f4cfe6b80691b05f8654fe19e8267179
+        run: |
+          set -euo pipefail
+          curl -fsSL -o /tmp/dafny.zip "$DAFNY_ARCHIVE_URL"
+          echo "$DAFNY_ARCHIVE_SHA256  /tmp/dafny.zip" | sha256sum --check --strict
+          mkdir -p /tmp/dafny-install
+          unzip -q /tmp/dafny.zip -d /tmp/dafny-install
+          DAFNY_BIN="$(find /tmp/dafny-install -type f -name dafny | head -n 1)"
+          if [ -z "$DAFNY_BIN" ]; then
+            echo "dafny executable not found in pinned archive" >&2
+            exit 1
+          fi
+          chmod +x "$DAFNY_BIN"
+          DAFNY_DIR="$(dirname "$DAFNY_BIN")"
+          for v in 4.12.1 4.14.1; do
+            SOLVER="$DAFNY_DIR/z3/bin/z3-$v"
+            if [ ! -x "$SOLVER" ]; then
+              echo "bundled solver missing: $SOLVER" >&2
+              exit 1
+            fi
+            "$SOLVER" --version | grep -F "$v" >/dev/null || {
+              echo "solver at $SOLVER does not report version $v" >&2
+              exit 1
+            }
+          done
+          echo "DAFNY_BIN=$DAFNY_BIN" >> "$GITHUB_ENV"
+          echo "DAFNY_DIR=$DAFNY_DIR" >> "$GITHUB_ENV"
+          "$DAFNY_BIN" --version
+
+      - name: Verify four main specs under Z3 ${{ matrix.z3 }}
+        run: |
+          set -euo pipefail
+          SOLVER="$DAFNY_DIR/z3/bin/z3-${{ matrix.z3 }}"
+          if [ ! -x "$SOLVER" ]; then
+            echo "bundled solver missing: $SOLVER" >&2
+            exit 1
+          fi
+          for spec in \
+            examples/dosage_calculator/dosage.dfy \
+            examples/renal_adjustment/renal_adjustment.dfy \
+            examples/drug_interaction_checker/drug_interaction_checker.dfy \
+            examples/aeb_kernel/aeb_kernel.dfy; do
+            "$DAFNY_BIN" verify --solver-path "$SOLVER" "$spec"
+          done
