@@ -230,6 +230,14 @@ function CockcroftGaultCrClMlPerMin(ageYears: int, weightKg: real, isFemale: boo
   ensures isFemale ==> CockcroftGaultCrClMlPerMin(ageYears, weightKg, isFemale, serumCreatinineUmolPerL) == ((140 - ageYears) as real) * weightKg * 88.4 / (72.0 * serumCreatinineUmolPerL) * 0.85
 {
   var base := ((140 - ageYears) as real) * weightKg * 88.4 / (72.0 * serumCreatinineUmolPerL);
+  // Solver-version hardening (2027-01-01): decompose the positivity
+  // argument so it does not depend on one Z3 version's float reasoning.
+  // Z3 4.12.1 does not prove the > 0.0 postcondition from the body as
+  // written; Z3 4.14.1 does. See KNOWN_LIMITATIONS.md.
+  assert ((140 - ageYears) as real) > 0.0;
+  assert weightKg * 88.4 > 0.0;
+  assert 72.0 * serumCreatinineUmolPerL > 0.0;
+  assert base > 0.0;
   if isFemale then base * 0.85 else base
 }
 
