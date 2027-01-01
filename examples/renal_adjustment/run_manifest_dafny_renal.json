@@ -1,12 +1,18 @@
 {
   "tool": "dafny",
   "tool_version": "4.11.0+fcb2042d6d043a2634f0854338c08feeaaaf4ae2",
+  "solver_name": "z3",
+  "dafny_build_hash": "fcb2042d6d043a2634f0854338c08feeaaaf4ae2",
+  "verification_time_limit_seconds": null,
+  "solver_version": "4.12.1",
+  "solver_path_selection": "default",
+  "solver_path": null,
   "command": [
     "dafny",
     "verify",
-    "/home/user/payloadguard-evidence/examples/renal_adjustment/renal_adjustment.dfy"
+    "/home/hatch/workspace/audits/payloadguard-evidence-2027-01-01/rerun-check/examples/renal_adjustment/renal_adjustment.dfy"
   ],
   "exit_code": 0,
-  "started_utc": "2026-07-19T21:01:11.518429+00:00",
+  "started_utc": "2027-01-01T14:16:23.205176+00:00",
   "target": "renal_adjustment.dfy"
 }
