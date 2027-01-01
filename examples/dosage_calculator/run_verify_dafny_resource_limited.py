@@ -12,6 +12,8 @@
 import json, subprocess, sys, datetime, pathlib
 
 HERE = pathlib.Path(__file__).parent
+sys.path.insert(0, str(HERE.parent.parent))
+from evidence.dafny_solver import solver_manifest_fields  # noqa: E402
 TARGET = HERE / "dosage.dfy"
 
 
@@ -30,6 +32,7 @@ def main():
     manifest = {
         "tool": "dafny",
         "tool_version": _version(),
+        **solver_manifest_fields(cmd, _version()),
         "command": cmd,
         "exit_code": proc.returncode,
         "started_utc": started,
