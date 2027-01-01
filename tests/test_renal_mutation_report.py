@@ -87,11 +87,11 @@ def test_survivors_are_all_antecedent_narrowing_on_a_one_way_implication():
         assert r["function"] in ("GStage", "SelectFormula")
 
 
-def test_survivors_are_all_requires_clause_weakenings_not_load_bearing():
-    """Category 2 (17 of 63 survivors): ROR/LVR mutations to a `requires`
-    clause that Dafny's real verifier can still satisfy under the weakened
-    precondition, because the specific `ensures` clauses proven for that
-    function don't depend on it. Note which functions are and are NOT
+def test_survivors_are_all_non_load_bearing_precondition_mutations():
+    """Category 2 (17 of 63 survivors): non-load-bearing precondition
+    mutations. Not all are logical weakenings - some invert the
+    precondition - but Dafny's real verifier can still satisfy the
+    ensures clauses because they do not depend on it. Note which functions are and are NOT
     here: ComposedCeiling's precondition weakenings used to be in this
     category and are now KILLED (the added `ensures ... > 0.0` made
     `requires ... > 0.0` load-bearing); RoundHalfUp's three qualitative
@@ -104,15 +104,15 @@ def test_survivors_are_all_requires_clause_weakenings_not_load_bearing():
     only the UPPER bound `< 140` is proof-necessary)."""
     records = _report()
     survivors = [r for r in records if r["outcome"] == "survived"]
-    requires_weakenings = [r for r in survivors if r["keyword"] == "requires"]
-    assert len(requires_weakenings) == 17, [r["description"] for r in requires_weakenings]
-    for r in requires_weakenings:
+    precondition_mutations = [r for r in survivors if r["keyword"] == "requires"]
+    assert len(precondition_mutations) == 17, [r["description"] for r in precondition_mutations]
+    for r in precondition_mutations:
         assert r["function"] in (
             "GStage", "SelectFormula", "RoundHalfUp", "CockcroftGaultCrClMlPerMin",
         )
     # The tightening's whole point: neither ComposedCeiling nor a
     # confounded RoundHalfUp qualitative weakening survives here anymore.
-    assert not any(r["function"] == "ComposedCeiling" for r in requires_weakenings)
+    assert not any(r["function"] == "ComposedCeiling" for r in precondition_mutations)
 
 
 def test_round_half_up_aor_survivor_is_the_one_named_exception():
@@ -162,7 +162,7 @@ def test_all_63_survivors_accounted_for_by_the_five_named_categories():
     assertions (2 AOR `* -> +`, 8 LVR threshold/coefficient shifts).
     Weakening a proof assertion still leaves it true and the ensures
     clauses provable, so these survive by construction; they measure
-    assertion slack, not a spec gap. Exact descriptions are locked so a
+    assertion slack, not a spec gap. Exact descriptions and source site offsets are locked so a
     future computation-body survivor cannot hide in this category."""
     records = _report()
     survivors = [r for r in records if r["outcome"] == "survived"]
@@ -170,7 +170,7 @@ def test_all_63_survivors_accounted_for_by_the_five_named_categories():
         r for r in survivors
         if r["operator"] in ("ROR", "LVR") and "==>" in (r["original_clause"] or "")
     ]
-    requires_weakenings = [r for r in survivors if r["keyword"] == "requires"]
+    precondition_mutations = [r for r in survivors if r["keyword"] == "requires"]
     aor = [
         r for r in survivors
         if r["operator"] == "AOR" and r["function"] == "RoundHalfUp"
@@ -192,11 +192,15 @@ def test_all_63_survivors_accounted_for_by_the_five_named_categories():
         "LVR on CockcroftGaultCrClMlPerMin's function body: 88.4 -> 88.39",
         "LVR on CockcroftGaultCrClMlPerMin's function body: 88.4 -> 88.41",
     ])
+    source = (ART_DIR / "renal_adjustment.dfy").read_text()
+    for r in proof_assertions:
+        assert source[r["site_start"]:r["site_end"]] in ("*", "0.0", "72.0", "88.4")
+        assert "assert" in source[max(0, r["site_start"] - 80):r["site_start"]]
     rhu_ensures_lvr = [
         r for r in survivors
         if r["function"] == "RoundHalfUp" and r["operator"] == "LVR" and r["keyword"] == "ensures"
     ]
-    assert len(narrowing) + len(requires_weakenings) + len(aor) + len(rhu_ensures_lvr) + len(proof_assertions) == len(survivors) == 63
+    assert len(narrowing) + len(precondition_mutations) + len(aor) + len(rhu_ensures_lvr) + len(proof_assertions) == len(survivors) == 63
 
 
 def test_unclassifiable_results_are_all_the_named_lor_ambiguity_gap():
@@ -230,6 +234,11 @@ def test_run_manifest_records_real_dafny_version_and_matching_counts():
     manifest = json.loads((ART_DIR / "run_manifest_mutation_renal.json").read_text())
     assert "4.11.0" in manifest["tool_version"]
     assert manifest["total_mutants"] == 527
+    assert manifest["solver_name"] == "z3"
+    assert manifest["solver_version"] == "4.12.1"
+    assert manifest["solver_path_selection"] == "default"
+    assert manifest["solver_path"] is None
+    assert manifest["dafny_build_hash"] == "fcb2042d6d043a2634f0854338c08feeaaaf4ae2"
     assert manifest["functions"] == [
         "RoundHalfUp",
         "GStage",

@@ -103,7 +103,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent.parent))
 # seven functions and writes the report/manifest. Isolation is applied
 # unconditionally there (see evidence/gate_c5_runner.py) - there is no
 # whole-file path to forget.
-from evidence.gate_c5_runner import dafny_version, mutants_with_outcomes
+from evidence.gate_c5_runner import dafny_version, mutants_with_outcomes, mutation_solver_fields
 
 HERE = pathlib.Path(__file__).parent
 TARGET = HERE / "renal_adjustment.dfy"
@@ -167,6 +167,7 @@ def main():
         "functions": [f for f, _ in FUNCTIONS],
         "total_mutants": len(records),
         "counts": counts,
+        **mutation_solver_fields(),
     }
     (HERE / "run_manifest_mutation_renal.json").write_text(json.dumps(manifest, indent=2) + "\n")
 

@@ -427,3 +427,17 @@ Not resolved here — named, not guessed at, per this repo's discipline:
    citation (a "Sheffield and BSW" clinical-calculator source) flagged
    as unverifiable and not relied upon. Left in place above, not
    deleted, per this repo's frozen-record discipline.
+
+## Amendment 2027-01-01 — solver pinning, renal hardening, mutation rerun
+
+Supersedes July renal Gate C5 counts where they conflict. Renal Dafny
+re-capture: 7 verified, 0 errors, solver Z3 4.12.1 default selection.
+Mutation rerun: **527 mutants — 304 killed, 63 survived, 150 filtered,
+10 unclassifiable**. Survivors: 33 antecedent narrowings, 17
+non-load-bearing precondition mutations, 1 RoundHalfUp AOR, 2
+RoundHalfUp tolerance widenings, 10 proof-assertion mutations from the
+four Cockcroft-Gault hardening assertions. Mutation records now carry
+source site offsets; mutation manifest records solver fields. Full suite
+at this state: **396 passed**; TEST_CATALOG records 370 test functions.
+Canonical `PROVEN`, ratification, clinical SME and dosage residual-risk
+items remain open.

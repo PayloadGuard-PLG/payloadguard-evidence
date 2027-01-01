@@ -163,7 +163,7 @@ def test_run_gate_c5_summary_shape_and_tally(monkeypatch, tmp_path):
     assert summary["generated"] >= summary["filtered"] + summary["tested"]
     # every survivor row carries the reporting fields, no internals
     for s in summary["survivors"]:
-        assert set(s) == {"operator", "keyword", "original_clause", "mutated_clause", "description"}
+        assert set(s) == {"operator", "keyword", "original_clause", "mutated_clause", "description", "site_start", "site_end"}
 
 
 def test_body_function_mutates_a_distinct_companion_body(monkeypatch):

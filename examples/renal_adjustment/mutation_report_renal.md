@@ -1,6 +1,6 @@
 # Gate C5: mutation testing report — `renal_adjustment.dfy` (all 7 functions)
 
-Generated 2027-01-01T14:16:29.050274+00:00. 527 mutants total. Counts: filtered_ar_group_incompatible=12, filtered_chain_incompatible=28, filtered_magnitude_implied=36, filtered_static=74, killed=304, survived=63, unclassifiable=10
+Generated 2027-01-01T14:58:33.973997+00:00. 527 mutants total. Counts: filtered_ar_group_incompatible=12, filtered_chain_incompatible=28, filtered_magnitude_implied=36, filtered_static=74, killed=304, survived=63, unclassifiable=10
 
 SOR: 0 mutants (no set-typed operations in this spec) — NOT APPLICABLE, checked.
 HOR: 0 mutants (no heap/object state, old()/reads/modifies) — NOT APPLICABLE, checked.
