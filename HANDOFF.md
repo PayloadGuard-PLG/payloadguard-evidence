@@ -1891,6 +1891,7 @@ non-load-bearing precondition mutations, 1 RoundHalfUp AOR, 2
 RoundHalfUp tolerance widenings, 10 proof-assertion mutations from the
 four Cockcroft-Gault hardening assertions. Mutation records now carry
 source site offsets; mutation manifest records solver fields. Full suite
-at this state: **396 passed**; TEST_CATALOG records 370 test functions.
-Canonical `PROVEN`, ratification, clinical SME and dosage residual-risk
-items remain open.
+at this state: **397 passed**; TEST_CATALOG records 371 test functions.
+Canonical `PROVEN` is Dafny-only (Z3 solver under Dafny plus Gate C3
+precondition check); adapter refuses vacuous 0-verified captures.
+Ratification, clinical SME and dosage residual-risk items remain open.

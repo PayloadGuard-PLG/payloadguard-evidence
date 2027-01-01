@@ -3,14 +3,12 @@
 Turns a committed Dafny capture (verbatim raw output + run manifest, both
 produced by run_verify_dafny.py / run_verify_dafny_broken.py) into a
 VerificationResult. This module does NOT bind that result into any
-traceability matrix - build_matrix() and every generator script are
-untouched. `evidence.render.matrix_variants.assert_no_realized_proven`
-still guarantees PROVEN never appears as a realized strength anywhere in
-a rendered matrix, and this module cannot change that: producing a
-VerificationResult in Python is not the same as it ever reaching a
-matrix row. Wiring a Dafny-sourced PROVEN result into the matrix pipeline
-is explicitly Gate C2's job (the PROVEN-exclusivity migration, still
-unbuilt) - not this one.
+traceability matrix directly. Gate C2 wiring is built:
+`evidence.render.matrix_variants.dafny_record()` is the only producer of
+a realized PROVEN record, re-deriving it from the raw capture through
+this parser, and `assert_no_realized_proven` (ruling R3) rejects any
+realized PROVEN whose method is not `dafny` or whose
+`verifier_completion_status` is not `completed`.
 
 False-zero guard (2026-07-06 finding, KNOWN_LIMITATIONS.md Gate C1):
 the verifier's own summary line, e.g.
@@ -178,6 +176,13 @@ def parse_dafny_capture(raw_output: str, manifest: dict) -> VerificationResult:
         raise SystemExit(
             f"dafny capture {target!r} reports {error_count} error(s) "
             f"({verified_count} verified); refusing to bind a PROVEN result"
+        )
+
+    if verified_count == 0:
+        raise SystemExit(
+            f"dafny capture {target!r} reports 0 verified, 0 errors - a "
+            "vacuous pass with no verification task discharged; refusing "
+            "to bind a PROVEN result"
         )
 
     return VerificationResult(

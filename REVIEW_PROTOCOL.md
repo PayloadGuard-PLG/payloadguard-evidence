@@ -15,8 +15,11 @@ generation time and in the test suite:
    subset.
 2. Structural PROVEN check
    (`evidence/render/matrix_variants.py::assert_no_realized_proven`,
-   `tests/test_structural_proven_check.py`): no realized strength may be
-   `PROVEN` in any record or rendered cell.
+   `tests/test_structural_proven_check.py`, ruling R3): a realized
+   `PROVEN` strength is admitted only on a record whose method is
+   `dafny` and whose `verifier_completion_status` is `completed`,
+   produced by `dafny_record()` re-deriving it from the raw capture;
+   every other realized `PROVEN` is rejected.
 
 A Tier 1 failure is a **defect, never a judgment call**: generation or CI
 stops, the failure is escalated to the maintainer, and it is resolved by

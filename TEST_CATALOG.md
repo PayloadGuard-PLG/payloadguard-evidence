@@ -14,7 +14,7 @@ the generator actually produces against the committed test suite —
 the same discipline `evidence/cli.py`'s own tests already apply to
 the traceability matrices.
 
-**Total: 370 test functions across 45 categories.**
+**Total: 371 test functions across 45 categories.**
 Counts test *functions*, not pytest's collected test-case count -
 a `@pytest.mark.parametrize`-decorated function is one row here
 (one description, one code location) even though pytest runs it as
@@ -150,6 +150,7 @@ for the actual collected-case count.
 | `test_solver_fields_inconsistent_with_command_refused` | Solver fields inconsistent with command refused. | `tests/test_dafny_adapter.py:148` |
 | `test_legacy_manifest_flagged_solver_unrecorded` | Legacy manifest flagged solver unrecorded. | `tests/test_dafny_adapter.py:160` |
 | `test_runner_refuses_undetermined_solver` | Runner refuses undetermined solver. | `tests/test_dafny_adapter.py:166` |
+| `test_vacuous_zero_verified_capture_is_refused` | 0 verified, 0 errors discharges no verification task; it must not bind PROVEN (README Gate C1 N > 0 claim, enforced 2027-01-01). | `tests/test_dafny_adapter.py:176` |
 
 ## Dafny Isolate (`tests/test_dafny_isolate.py`)
 

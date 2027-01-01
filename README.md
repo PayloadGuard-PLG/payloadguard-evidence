@@ -10,7 +10,7 @@ underlying evidence supports.
 The system is built around a single constraint: a strength label is derived
 only from what a verification tool actually reported in a real, recorded run.
 It is never inferred from a requirement's intent, and the strongest label —
-`PROVEN` — is admitted only when a completed Dafny/Z3 proof produced it. The
+`PROVEN` — is admitted only when a completed Dafny proof produced it (Z3 is the solver under Dafny, plus the Gate C3 precondition check; no standalone Z3 route admits PROVEN). The
 matrix is machine-generated from these inputs; it is never hand-edited, and
 generation fails rather than emit a `PROVEN` label not backed by a real,
 completed proof.
@@ -33,7 +33,7 @@ matrix records all three:
 
 | Label | Meaning |
 |---|---|
-| `PROVEN` | A machine-checked proof (Dafny/Z3) that the requirement holds for every input in scope. |
+| `PROVEN` | A machine-checked Dafny proof that the requirement holds for every input in scope. |
 | `BOUNDED_CHECKED` | A bounded symbolic search (CrossHair) found no counterexample within a recorded budget. Not a proof; inputs outside the budget are not covered. |
 | `TESTED` / `EXAMPLE_CHECKED` | Executed on specific concrete inputs with the expected result. No claim beyond those inputs. |
 | `DECLARED` | Asserted by a human; not established by any tool. |

@@ -171,3 +171,12 @@ def test_runner_refuses_undetermined_solver(tmp_path):
             ["dafny", "verify", "--solver-path", str(tmp_path / "z3-9.9.9"), "x.dfy"],
             "4.11.0+fcb2042d6d043a2634f0854338c08feeaaaf4ae2",
         )
+
+
+def test_vacuous_zero_verified_capture_is_refused():
+    """0 verified, 0 errors discharges no verification task; it must not
+    bind PROVEN (README Gate C1 N > 0 claim, enforced 2027-01-01)."""
+    raw = "Dafny program verifier finished with 0 verified, 0 errors\n"
+    manifest = {"target": "spec.dfy", "exit_code": 0, "started_utc": "2027-01-01T00:00:00Z"}
+    with pytest.raises(SystemExit, match="0 verified"):
+        parse_dafny_capture(raw, manifest)
