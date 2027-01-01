@@ -19,6 +19,7 @@ REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
 
 from evidence.dafny_adapter import parse_dafny_capture  # noqa: E402
+from evidence.dafny_solver import solver_manifest_fields  # noqa: E402
 from evidence.model import Strength  # noqa: E402
 from evidence.render.matrix_variants import assert_no_realized_proven  # noqa: E402
 
@@ -107,3 +108,66 @@ def test_producing_a_proven_result_does_not_reopen_the_matrix_gate():
     }
     with pytest.raises(AssertionError, match="structural PROVEN check failed"):
         assert_no_realized_proven(fake_matrix)
+
+
+# Solver pinning (2027-01-01): Dafny 4.11.0 bundles Z3 4.12.1 and
+# 4.14.1 and the renal spec verifies under one, not the other, so new
+# manifests record the solver actually used; legacy manifests are
+# flagged solver-unrecorded, never backfilled.
+
+_CLEAN_RAW = "Dafny program verifier finished with 7 verified, 0 errors"
+
+
+def _pinned_manifest(**overrides):
+    manifest = {
+        "target": "renal_adjustment.dfy",
+        "tool_version": "4.11.0+fcb2042d6d043a2634f0854338c08feeaaaf4ae2",
+        "command": [
+            "dafny", "verify", "--solver-path", "/opt/dafny/z3/bin/z3-4.14.1",
+            "renal_adjustment.dfy",
+        ],
+        "exit_code": 0,
+        "started_utc": "2027-01-01T00:00:00+00:00",
+        "solver_name": "z3",
+        "solver_version": "4.14.1",
+        "solver_path_selection": "explicit",
+        "solver_path": "/opt/dafny/z3/bin/z3-4.14.1",
+        "dafny_build_hash": "fcb2042d6d043a2634f0854338c08feeaaaf4ae2",
+        "verification_time_limit_seconds": None,
+    }
+    manifest.update(overrides)
+    return manifest
+
+
+def test_new_solver_pinned_manifest_accepted():
+    result = parse_dafny_capture(_CLEAN_RAW, _pinned_manifest())
+    assert result.strength is Strength.PROVEN
+    assert result.solver_recording == "solver-pinned"
+
+
+def test_solver_fields_inconsistent_with_command_refused():
+    # Claims 4.14.1 in the fields, names 4.12.1 in the command.
+    manifest = _pinned_manifest(
+        command=[
+            "dafny", "verify", "--solver-path", "/opt/dafny/z3/bin/z3-4.12.1",
+            "renal_adjustment.dfy",
+        ]
+    )
+    with pytest.raises(SystemExit, match="refusing to bind"):
+        parse_dafny_capture(_CLEAN_RAW, manifest)
+
+
+def test_legacy_manifest_flagged_solver_unrecorded():
+    manifest = {"target": "whatever.dfy", "exit_code": 0, "started_utc": "x"}
+    result = parse_dafny_capture(_CLEAN_RAW, manifest)
+    assert result.solver_recording == "solver-unrecorded"
+
+
+def test_runner_refuses_undetermined_solver(tmp_path):
+    # Explicit solver path that does not exist: version undeterminable,
+    # so no manifest fields are produced at all.
+    with pytest.raises(SystemExit, match="refusing to write"):
+        solver_manifest_fields(
+            ["dafny", "verify", "--solver-path", str(tmp_path / "z3-9.9.9"), "x.dfy"],
+            "4.11.0+fcb2042d6d043a2634f0854338c08feeaaaf4ae2",
+        )
