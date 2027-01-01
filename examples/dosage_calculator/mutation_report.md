@@ -1,6 +1,6 @@
 # Gate C5: mutation testing report — `dosage.dfy::CalculateHourlyDose`
 
-Generated 2026-07-20T09:51:36.539163+00:00. 56 mutants total. Counts: filtered_ar_group_incompatible=1, filtered_chain_incompatible=4, filtered_magnitude_implied=4, filtered_static=6, killed=41
+Generated 2027-01-01T15:38:17.503364+00:00. 56 mutants total. Counts: filtered_ar_group_incompatible=1, filtered_chain_incompatible=4, filtered_magnitude_implied=4, filtered_static=6, killed=41
 
 SOR: 0 mutants (no set-typed operations in this spec) — NOT APPLICABLE, checked.
 HOR: 0 mutants (no heap/object state, old()/reads/modifies) — NOT APPLICABLE, checked.

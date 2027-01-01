@@ -1,12 +1,18 @@
 {
   "tool": "dafny",
   "tool_version": "4.11.0+fcb2042d6d043a2634f0854338c08feeaaaf4ae2",
+  "solver_name": "z3",
+  "dafny_build_hash": "fcb2042d6d043a2634f0854338c08feeaaaf4ae2",
+  "verification_time_limit_seconds": null,
+  "solver_version": "4.12.1",
+  "solver_path_selection": "default",
+  "solver_path": null,
   "command": [
     "dafny",
     "verify",
-    "/home/user/payloadguard-evidence/examples/dosage_calculator/dosage.dfy"
+    "/home/hatch/workspace/audits/payloadguard-evidence-2027-01-01/dosage-check/examples/dosage_calculator/dosage.dfy"
   ],
   "exit_code": 0,
-  "started_utc": "2026-07-07T16:24:06.473992+00:00",
+  "started_utc": "2027-01-01T15:38:15.886759+00:00",
   "target": "dosage.dfy"
 }
