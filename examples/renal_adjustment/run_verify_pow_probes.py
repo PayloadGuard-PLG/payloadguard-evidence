@@ -6,6 +6,8 @@
 import json, subprocess, sys, datetime, pathlib
 
 HERE = pathlib.Path(__file__).parent
+sys.path.insert(0, str(HERE.parent.parent))
+from evidence.dafny_solver import solver_manifest_fields  # noqa: E402
 PROBES = [
     ("dafny_pow_expressiveness_probe.dfy", "raw_dafny_output_pow_expressiveness_probe.txt",
      "run_manifest_pow_expressiveness_probe.json"),
@@ -30,6 +32,7 @@ def main():
         manifest = {
             "tool": "dafny",
             "tool_version": version,
+            **solver_manifest_fields(cmd, version),
             "command": cmd,
             "exit_code": proc.returncode,
             "started_utc": started,
