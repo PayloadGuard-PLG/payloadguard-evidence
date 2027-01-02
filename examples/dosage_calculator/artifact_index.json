@@ -1,6 +1,6 @@
 {
   "artifact": "PayloadGuard evidence artifact index",
-  "generated_utc": "2026-07-16T04:25:26.864817+00:00",
+  "generated_utc": "2027-01-02T14:09:36.773196+00:00",
   "pipeline": "generate_artifacts.py (Turn B4)",
   "gates": {
     "schema_validation": "PASS",
@@ -21,23 +21,23 @@
     "concrete_results.json": "2a0691df7f43efc0f3e01d390c775c06b06fe0a3ad9d03f911246baf97dc4350",
     "dosage.dfy": "c37829e7546f894d798d39df2472112a4c31fdeb5e50994bd041251d9324910f",
     "raw_dafny_output.txt": "8b086c8efecfd215c39cce83107b6532fd7d96e000ac491f0efadea0d3203d9c",
-    "run_manifest_dafny.json": "f2fa7ed93e7ddacb446079525df25e62b83d2d2f087f587203313e0fd539ba47",
+    "run_manifest_dafny.json": "6f0d68de900d5406feb1da9851751edcf4de8a1f01bd3bf8e0be6b6c03abbe81",
     "evidence/schema/metadata.schema.json": "db02d77c7a81c6ab4eea325b50e72e17dd42a42bfda994c397c4d3e4c648fb4a",
     "evidence/schema/metadata.schema.a.json": "0702265a28b6991c7b3183835cb079745fa6ccf88aee34bd80b9e47e21cca868",
     "evidence/schema/metadata.schema.b.json": "51c04eafd67e8fb337dd17312b154408d9b3d9a8f3641006b65e2c4e2861b694",
     "evidence/schema/metadata.schema.c.json": "d60ff938b9f020d019dd075323238ba5a0306b4326e90ab60293025c12438e8d"
   },
   "outputs": {
-    "traceability_matrix.a.json": "d300a6c0e1f0ec15616123a36c5dfcef4c48230f5d82633f7c36a6ed649fac03",
-    "traceability_matrix.b.json": "0e1b967dacd545400fa21f8cd3d5f3551d5d0e9edde6b7cd09c08ad410d81345",
-    "traceability_matrix.symbolic.json": "b5632ebb9466c4ff65c48163f32ddbdd746338b621c6862ae2746b7e1d4c166e",
-    "traceability_matrix.concrete.json": "fb109f37a00c7168f0aab5afd886a50750bf53788dffccfce037306f6e4b4ed6",
-    "traceability_matrix.formal.json": "6034c11e7a0781eb4b6b5441b590edfb3a1ea451e604d56ecf2757d72c5df9fc",
-    "traceability_matrix.a.md": "62247aba56b8a87574e35048b41aae17b5f723fe95a016ef77fc15897dce0cc6",
-    "traceability_matrix.b.md": "b44b527f81ff395f3d0628997341e4935c29b9e23655164991b1c3ed179ec3e6",
-    "traceability_matrix.symbolic.md": "aa0e25a80c3e4ec9f427605a13f880eef319fb2d8605baf2649a6e3d06991ae1",
-    "traceability_matrix.concrete.md": "ddebc5625ed8f3b9536f8e258c918e275907999be5fabdc0a4d2c51d5ac3e8b1",
-    "traceability_matrix.formal.md": "e4c854c694762317e4682372c984d4d0588724b891ecc9525305c618c00d30a4"
+    "traceability_matrix.a.json": "b84254c0df22c26cbe4c5f7fd35169edbd52303db3dbac4d4b912aa1c8b53215",
+    "traceability_matrix.b.json": "3638912b6a7a2aff246ac651a35af641642491e0fe778cbd3a1c14270066d657",
+    "traceability_matrix.symbolic.json": "1d0409513169109a99b64c32dd1d6b1eb2ceb39bc1bdf97ec418894b1a4963a4",
+    "traceability_matrix.concrete.json": "f0f0435fd5d506675a2d8e648c0fa042e238a7cb6d1a9d39bb9c2ca0a4fa73ce",
+    "traceability_matrix.formal.json": "106c25d0164ded07d6071c5e2986433dacb5cc3267a3d0be62ea6adc07a3a632",
+    "traceability_matrix.a.md": "4f251fadd97d67a3bcd1ef3a2fd856487e1f199ba473b5fdd7b532f489b5803f",
+    "traceability_matrix.b.md": "0a4967f01ac0950c8f179c429e53e9aba3d92658354f4039a3b9f66e5cffaa88",
+    "traceability_matrix.symbolic.md": "3253bc0fbc15c6e86b805cdfc19ed03b193838cd5180f3d881aa23c05fa42061",
+    "traceability_matrix.concrete.md": "a6b5c8ee7c802c3635fcf4cffc7c3270cfe2a66f18fb8adb933a383434634162",
+    "traceability_matrix.formal.md": "407430d968a8f8dfb5acb3794b1e465d6a276b2d6a5d48bda5cce3566dc3cc98"
   },
   "frozen_evidence": {
     "traceability_matrix.json": "0aae4b8a98aae80a92e62e3fcb8d87dd1c2a61c6548f80eb59183be4f0ba4c11",
