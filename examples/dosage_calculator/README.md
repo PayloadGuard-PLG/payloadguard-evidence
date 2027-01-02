@@ -941,3 +941,14 @@ this is the full four-case verified outcome, pinned in
 the long-BLOCKED Vector-4 "specification stripping" concern in
 `KNOWN_LIMITATIONS.md`. Extension to the other three examples, and the
 frozen-spec authoring migration, are deferred.
+
+## Amendment 2027-01-01 — dosage solver-pinned rerun
+
+Dafny main re-verified 2/0 and STP suite 10/0 under explicit Z3 4.12.1
+and 4.14.1; committed captures regenerated under default Z3 4.12.1 with
+solver fields. Mutation
+rerun unchanged: 56 mutants, 41 killed, 15 filtered, 0 survived, now with
+site offsets and mutation-manifest solver fields. Matrices regenerated;
+fact-equality gate PASS (9 facts). Full suite 397 passed. Ratification,
+clinical SME/ALARP determination and dosage residual-risk position remain
+open human decisions.
