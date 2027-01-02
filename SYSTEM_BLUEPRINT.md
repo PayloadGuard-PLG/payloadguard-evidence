@@ -8,7 +8,15 @@ clinical SME**; the Clinical SME role is **unfilled**; the
 severity values are *prepared* assessments awaiting qualified-SME
 ratification. Authoritative: `RISK_MANAGEMENT_PLAN.md` Section 2.
 
-Last updated: 2026-07-22 (`HAZ-GIP-1.14b` (S4) risk sync + a runnable
+Last updated: 2027-01-02
+
+## Current architecture delta
+
+The evidence engine adds explicit solver-provenance capture and validation (`evidence/dafny_solver.py`, `evidence/dafny_adapter.py`, `evidence/gate_c5_runner.py`). The independent `dafny-solver-matrix.yml` workflow pins the Dafny archive by SHA-256 and chooses each bundled solver explicitly; the original pytest capture-reading workflow remains separate. Renal proof scaffolding and pinned dosage/renal evidence captures are current. The dosage artifact index is generated from the exact committed capture and matrix artifacts. See [SYSTEM_REFERENCE.md](SYSTEM_REFERENCE.md) for the authoritative current architecture.
+
+## Historical blueprint annotations
+
+Prior header, preserved: Last updated: 2026-07-22 (`HAZ-GIP-1.14b` (S4) risk sync + a runnable
 TR 24971/IEC 62304 citation-verification manifest — no architecture,
 gate, evidence-engine, or data-flow change. `dosage_calculator`'s
 hazard register goes from five hazards to six: `HAZ-GIP-1.14` narrowed

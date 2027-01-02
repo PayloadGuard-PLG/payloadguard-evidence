@@ -147,6 +147,14 @@ Every capture consists of two files:
 - **A manifest** (`run_manifest*.json`) — the exact command run, the
   process exit code, the tool version, and an ISO-8601 UTC timestamp.
 
+New Dafny manifests include `solver_name`, `solver_version`,
+`solver_path_selection`, `solver_path`, `dafny_build_hash`, and
+`verification_time_limit_seconds`. The capture adapter rejects partial
+or command-inconsistent metadata; entirely absent legacy metadata is
+flagged `solver-unrecorded`. Record the actual command; do not backfill
+old captures. `PROVEN` requires a positive verified count as well as a
+clean, completed verification.
+
 Captures are never edited after the fact. If a run produces an
 unexpected result, that result is committed as-is and reported — never
 silently re-run until it looks better ("re-rolled").
@@ -272,8 +280,11 @@ Three real, distinct failure modes a naive Dafny integration would miss:
 Run: `dafny verify --resource-limit=<N> <file>.dfy` to reproduce
 condition 3 directly; `evidence/dafny_spec_lint.py`'s functions are
 called directly (they lint source text, not captured output, and are
-not wired into the generation pipeline — they're standalone, tested
-tools you run deliberately).
+available for standalone review). Precondition satisfiability is also
+enforced by `dafny_record()` before evidence can render as PROVEN; weak
+postcondition lint is advisory. `spec_impl_gap.py` annotates the proof
+content, and the frozen-contract checker separately guards the contract
+surface.
 
 ### 4.4 Gate C4 — Spec-Testing Proofs (STPs)
 
@@ -417,7 +428,10 @@ standalone tool, called directly (`evidence.citation_gate.verify_citation`
 # --- Setup ---
 pip install crosshair-tool jsonschema pyyaml pytest
 # Dafny 4.11.0: dotnet tool install --global dafny  (requires .NET SDK)
-# Z3: must be on PATH; Dafny's installer typically bundles a compatible version
+# Dafny 4.11.0 bundles Z3 4.12.1 and 4.14.1. For a repeatable run,
+# use the SHA-256-checked release archive and explicit --solver-path
+# as in .github/workflows/dafny-solver-matrix.yml. The capture runners
+# record default versus explicit selection; don't assume legacy solver IDs.
 #
 # Alternatively, `pip install .` (pyproject.toml) installs evidence.cli's
 # traceability-matrix builder alone, as a `plg-evidence` console script -

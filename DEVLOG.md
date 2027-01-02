@@ -6,6 +6,12 @@ and run manifests, not reconstructed from memory.
 
 ---
 
+## 2027-01-02 — Solver pinning, dosage replay and provenance repair integrated
+
+PR #82 introduced the checksum-pinned two-solver workflow; #83 recorded solver provenance and hardened the renal proof. #84 (`bcf5235`, merged from `70d2b49`) integrates dosage evidence regenerated under the pinned toolchain, plus the index-only repair. The independent checkout of `56dd2fc` reproduced both explicit solver jobs for all four main specifications, dosage STP 10/0 and renal STP 52/0 under each solver, the expected in-bounds negative-control rejection (0 verified, 2 errors), 397 pytest passes, and all 56 dosage mutation records exactly (41 killed, 15 filtered). It found 11 stale hashes in the 35-entry dosage index; the ten existing matrices reproduced excluding only generation timestamps. The canonical generator's index stage regenerated the index against existing committed files. Remote commit `70d2b49` verified all 35 SHA-256 entries, changed only `artifact_index.json`, and passed the three CI workflows (four checks). No requirements, proofs, captures, mutation records or matrices changed in that fix. The renal mutation residual and pending human ratification/SME/risk decisions retain their recorded status.
+
+Documentation reconciled to current merged evidence; historical entries remain below.
+
 ## 2026-07-22 (latest+) — Main README rewritten to current-state, development narrative removed
 
 Rewrote `README.md` to describe the system as it currently is, with the development narrative (dates, "landed on X", Finding numbers, timed-run storytelling, "research in progress" framing, per-session decisions) removed — that history stays in `DEVLOG.md`/`HANDOFF.md`/`SYSTEM_BLUEPRINT.md` where it belongs. Kept only current-state facts: what the engine is and produces, the evidence-strength labels and the committed 20/1/7 totals, the proof-content qualifier and its 14-definitional/6-property breakdown, the six gates, the `PROVEN`-honesty mechanisms (as capabilities, ratification `PENDING`), the domain-agnostic engine (aeb_kernel as the non-medical example, no timing narrative), the ISO 14971 risk-management current state (prepared severity assessments / determinations, SME role unfilled and ratification pending), repo layout, quick start, scope, further reading. `test_readme_evidence_totals.py`'s intro-sentence regex relaxed to match the reworded (still number-accurate, matrix-recomputed) totals table. 391 tests pass.

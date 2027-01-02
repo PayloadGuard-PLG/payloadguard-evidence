@@ -4,7 +4,17 @@ Standing rule (Phase B working principle): open questions are resolved at
 the gate where they are hit, documented inline; anything not resolvable in
 a session is named here with a reason — never silently dropped.
 
-**Renal proof is solver-version sensitive (found 2027-01-01, commit `097f43a`).** `examples/renal_adjustment/renal_adjustment.dfy` verifies clean (7 verified, 0 errors) under Dafny 4.11.0 with bundled Z3 4.14.1, and reproducibly fails (6 verified, 1 error, exit 4) under Dafny's default solver selection and explicit bundled Z3 4.12.1. The unproved postcondition is `CockcroftGaultCrClMlPerMin(...) > 0.0` on the `if isFemale then base * 0.85 else base` return path. Reproduced three times; a 120-second verification-time limit did not change the result. Captures recording only the Dafny version are underdetermined, because the Dafny 4.11.0 release bundles both Z3 versions. New captures must record solver name, exact version, and solver-path selection; captures without those fields are solver-unrecorded and must not be read as solver-pinned.
+Last updated: 2027-01-02
+
+## Current limits and evidence status
+
+The renal solver-version discrepancy at historical revision `097f43a` is resolved for the current specification: both bundled solvers verify the hardened renal proof (7/0) and its STP suite (52/0). This does not establish solver independence for arbitrary future specifications; the two-solver matrix remains a regression check. Historical captures lacking solver fields remain explicitly solver-unrecorded. New captures require complete, command-consistent solver provenance.
+
+The dosage index is current: 35/35 SHA-256 entries verified against merged PR #84. The independent replay reproduced all 56 dosage mutation records; the current renal mutation capture retains 63 survivors and 10 unclassifiable records (527 total: 304 killed, 150 filtered). These findings are not silently treated as kills. Permanent numeric-semantic gaps, caller-supplied inputs, source-anchored contract ratification, clinical SME appointment and residual-risk determinations remain as scoped in the worked examples. See [SYSTEM_REFERENCE.md](SYSTEM_REFERENCE.md) for the current-state summary.
+
+## Historical gate ledger
+
+**Historical renal proof solver-version sensitivity (found 2027-01-01, commit `097f43a`).** `examples/renal_adjustment/renal_adjustment.dfy` verifies clean (7 verified, 0 errors) under Dafny 4.11.0 with bundled Z3 4.14.1, and reproducibly fails (6 verified, 1 error, exit 4) under Dafny's default solver selection and explicit bundled Z3 4.12.1. The unproved postcondition is `CockcroftGaultCrClMlPerMin(...) > 0.0` on the `if isFemale then base * 0.85 else base` return path. Reproduced three times; a 120-second verification-time limit did not change the result. Captures recording only the Dafny version are underdetermined, because the Dafny 4.11.0 release bundles both Z3 versions. New captures must record solver name, exact version, and solver-path selection; captures without those fields are solver-unrecorded and must not be read as solver-pinned.
 
 **Role correction, 2026-07-22 — governs every "Clinical SME" mention
 below.** Where this file (including the preserved prior entries) names a
