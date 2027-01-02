@@ -87,7 +87,8 @@ unbuilt item.
 ## The verification pipeline (Gates C1–C6)
 
 Requirements backed by a formal (Dafny) specification pass through six gates.
-Each captures or checks a distinct property, and every real tool run is
+Each captures or checks a distinct property; not all gates are automated
+CI checks. Every real evidence run is
 committed verbatim with a manifest recording the command, exit code, tool
 version, and timestamp.
 
@@ -119,6 +120,28 @@ version, and timestamp.
 
 The gates are described in full in
 [`OPERATIONS_MANUAL.md`](OPERATIONS_MANUAL.md) §4.
+
+## Reproducible verification
+
+The verification toolchain is Dafny 4.11.0 with its bundled Z3 4.12.1 and
+4.14.1 solvers. The CI matrix verifies all four main specifications under
+each solver. Capture manifests record solver provenance, Dafny build and
+verification-time limit; missing legacy provenance is explicitly
+`solver-unrecorded`, never inferred.
+
+| Verification | Current result |
+|---|---|
+| Main specifications | 17 verified, 0 errors per solver |
+| Dosage STPs | 10 verified, 0 errors per solver |
+| Renal STPs | 52 verified, 0 errors per solver |
+| Dosage mutation suite | 56 records: 41 killed, 15 filtered, 0 survived |
+| Python regression suite | 397 passed (371 test functions) |
+| Dosage provenance index | 35/35 SHA-256 hashes match |
+
+The regression suite checks committed captures; the separate
+[`Dafny solver matrix`](.github/workflows/dafny-solver-matrix.yml) runs
+live proofs. See [system reference](SYSTEM_REFERENCE.md) for current
+limitations and [operations manual](OPERATIONS_MANUAL.md) for reproduction.
 
 ## Keeping `PROVEN` honest
 

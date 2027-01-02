@@ -1,6 +1,6 @@
 # SYSTEM_REFERENCE — payloadguard-evidence
 
-Last updated: 2026-07-19
+Last updated: 2027-01-02
 
 This document describes what this system does and what state it is in
 today. It contains no build history, no narrative of how any decision
@@ -99,6 +99,8 @@ constants or modeling to its cited source.
   `VerificationResult`. Never trusts a bare exit code or a substring
   match on the output; requires an exact match of the verifier's own
   summary line and refuses on any resource/timeout/memory marker.
+- `dafny_solver.py` — resolves and records the Dafny build, Z3 version,
+  solver selection/path and verification-time limit.
 - `dafny_spec_lint.py` — Gate C3 (Section 4.3).
 - `dafny_mutate.py` — Gate C5 (Section 4.5).
 - `dafny_nl_summary.py` — Gate C6 (Section 4.6).
@@ -149,7 +151,8 @@ Six checks a Dafny-backed requirement passes through before its
 evidence can render as `PROVEN` in a matrix artifact. Not all six are
 wired into the matrix-generation pipeline directly (noted per gate);
 several are standalone, tested capabilities applied by whoever authors
-a spec.
+a spec. Recorded Gate C6 reviews are distinct from the current hash-bound
+contract attestation; the four attestation artifacts remain PENDING.
 
 ### 4.1 Gate C1 — capture
 
@@ -161,7 +164,10 @@ present; the parsed error count is zero; and the summary line's tail
 contains none of `"out of resource"`, `"out of memory"`,
 `"timed out"` (case-insensitive). Only if all four hold does it
 construct a `VerificationResult` with `strength=PROVEN`,
-`verifier_completion_status="completed"`.
+`verifier_completion_status="completed"`. The verified count must be
+positive. Complete solver metadata must agree with the captured command;
+legacy captures without any solver metadata are `solver-unrecorded`.
+Partial or inconsistent fields are refused.
 
 ### 4.2 Gate C2 — PROVEN exclusivity
 
@@ -197,12 +203,15 @@ does not trust that a record reached it through the adapter.
   refuses on resource/memory/timeout markers in the summary line's
   tail, and refuses if more than one summary line is present in a
   capture.
-- **Vector 4 (specification stripping) — blocked.** Not scoped; the
-  source material describing this vector is incomplete in the
-  repository's own planning documents.
+- **Vector 4 (specification stripping).** Frozen-contract validation
+  checks the contract surface and rejects drift or soundness escapes.
+  It does not establish source fidelity or ratify the contract.
 
-Vectors 1 and 2 are standalone, tested capabilities; neither runs
-automatically inside the capture or matrix-generation pipeline.
+`dafny_record()` enforces vector 1 before binding PROVEN. Vector 2 is
+advisory. `spec_impl_gap.py` classifies definitional versus property-bearing
+proof content for the matrix; unclassified results are not silently upgraded.
+The frozen-contract checker provides a structural mitigation against
+specification stripping; human ratification remains a separate step.
 
 ### 4.4 Gate C4 — Spec-Testing Proofs (STPs)
 
@@ -382,7 +391,9 @@ remains supported and is what CI uses.
 All six Gate C1–C6 steps built and confirmed. Three evidence types
 per requirement (CrossHair `BOUNDED_CHECKED`, concrete
 `EXAMPLE_CHECKED`, Dafny `PROVEN`) — the only worked example with all
-three. Gate C5: 56 mutants, 41 killed, 15 filtered across four named
+three. Both bundled Z3 versions verify the main spec (2/0) and STP suite
+(10/0). The dosage artifact index binds 35 files by SHA-256; every
+entry matches. Gate C5: 56 mutants, 41 killed, 15 filtered across four named
 categories, zero survivors, zero unclassifiable. `REQ-DOSE-003`
 (finite result under numeric overflow) has no Dafny proof and cannot
 reach `PROVEN` — Dafny's `real` type has no IEEE-754
@@ -392,14 +403,17 @@ item.
 ### 7.2 Renal-function dose adjustment (`examples/renal_adjustment/`)
 
 All six Gate C1–C6 steps built and confirmed. Seven Dafny functions
-verify together (`7 verified, 0 errors`), including a proven
+verify together (`7 verified, 0 errors`) under both bundled solvers;
+the STP suite reports `52 verified, 0 errors` per solver, including a proven
 Cockcroft-Gault creatinine-clearance computation from raw patient
 inputs. CKD-EPI eGFR remains caller-supplied — a permanent, confirmed
 Dafny/Z3 expressiveness limit (no real-valued fractional-exponentiation
 primitive on a variable base). Gate C5 (each mutant verified against the
 mutated function in isolation, so a kill is its own contract's, not a
-caller's): 504 mutants, 294 killed, 147 filtered pre-verification, 53
-survived (four named, explained categories), 10 unclassifiable. Two spec
+caller's): 527 mutants, 304 killed, 150 filtered pre-verification, 63
+survived, 10 unclassifiable. The survivor ledger separates 33 antecedent
+narrowings, 17 non-load-bearing precondition mutations, 1 RoundHalfUp
+arithmetic mutation, 2 tolerance widenings and 10 proof-assertion mutations. Two spec
 tightenings (`ensures RoundHalfUp(x) >= 0`, `ensures ComposedCeiling(...)
 > 0.0`) make those functions' preconditions load-bearing. `REQ-RENAL-3`, `REQ-RENAL-4`, `REQ-RENAL-6`,
 `REQ-RENAL-7` render as honest `GAP` rows with
@@ -464,14 +478,15 @@ and `HAZ-DOSE-003` (no GIP source, weaker `BOUNDED_CHECKED` evidence,
 stated plainly). Severity model is consequence-only (ISO 14971
 §3.27 / TR 24971 §5.5.4). PayloadGuard Research (the determination
 preparer — not a credentialed clinical SME) has recorded a prepared
-assessment of all five hazards at `S3 — Serious`, awaiting qualified-SME
-ratification; the Clinical SME role is unfilled. Overall residual risk is
-`Unacceptable` — a real, computed result on four of five hazards
-(`HAZ-GIP-1.14`/1.2/1.3/`HAZ-DOSE-003`, each `P5 × S3`); the fifth,
-`HAZ-GIP-1.2b`, stays an evaluation `GAP`, blocked on a still-open
-probability-side question. Resolving the `Unacceptable` result
-requires either real field/usage data (does not exist, pre-market) or
-a recorded ALARP determination from a qualified SME — both open.
+assessment of six hazards: five at `S3 — Serious` and the reverse-delivery
+notification residual `HAZ-GIP-1.14b` at `S4 — Critical`, awaiting
+qualified-SME ratification; the Clinical SME role is unfilled. Overall
+residual risk is `Unacceptable` on the conservative pre-market model:
+four hazards evaluate `P5 × S3`; the two notification residuals
+(`HAZ-GIP-1.2b`, `HAZ-GIP-1.14b`) follow the severity-alone evaluation
+track, with per-hazard determinations requiring qualified-SME review.
+The `HAZ-GIP-1.14b` package is prepared, not a signed determination.
+Field/usage data and qualified clinical adjudication remain outstanding.
 
 `renal_adjustment` and `drug_interaction_checker` have complete
 hazard identification (8 and 6 entries respectively) but severity,
@@ -480,10 +495,10 @@ clinical SME has scored either device's hazards yet.
 
 ## 9. Testing
 
-274 test functions across 37 categories (`TEST_CATALOG.md`, generated
+371 test functions across 45 categories (`TEST_CATALOG.md`, generated
 by AST-parsing the real test suite — CI fails if this file drifts
 from what the generator produces against the committed suite). Pytest
-collects 285 individual test cases from those 274 functions (the gap
+collects 397 individual test cases from those 371 functions (the gap
 is parametrized functions expanding into multiple cases).
 
 The committed test suite reads committed verification captures; it
@@ -496,12 +511,17 @@ binary to be present.
 
 ## 10. Continuous integration
 
-Two GitHub Actions workflows:
+Three GitHub Actions workflows:
 
 - `.github/workflows/tests.yml` — runs `python -m pytest tests/ -q`
   on every pull request into `main`. Installs from a pinned
   `requirements.txt`. Does not install or invoke a live Dafny/Z3/
   CrossHair binary toolchain.
+- `.github/workflows/dafny-solver-matrix.yml` — checksum-pins Dafny 4.11.0
+  and invokes explicit bundled Z3 4.12.1 and 4.14.1 in separate jobs.
+  Each verifies the four main specifications; both report 17 verified and
+  zero errors. Fail-fast is disabled. This checks live proofs, not all
+  STPs or mutation suites.
 - `.github/workflows/payloadguard.yml` — runs a third-party GitHub
   Action (`PayloadGuard-PLG/payload-consequence-analyser`, pinned to
   a commit SHA, not a mutable tag) on every pull request into `main`.
@@ -535,8 +555,9 @@ items, see `KNOWN_LIMITATIONS.md`.
   tool version. Disclosed as "declared-only, not enforced" everywhere
   it appears. `max_iterations` is independently enforceable via
   `AnalysisOptionSet`, unaffected by this limit.
-- Gate C3 Vector 4 (specification stripping) is blocked — insufficient
-  source material to scope, not a technical refusal.
+- Frozen-contract checking guards the declared contract surface against
+  stripping or soundness escapes. It does not independently establish
+  source fidelity or human authorship; those require recorded review.
 - Gate C6's "next-phase adaptation" work (adapting a signed-off spec
   for downstream regulatory-submission analysis) is blocked — the
   target downstream software, the regulatory pathway (510(k)/De
@@ -564,7 +585,7 @@ examples/               one directory per worked example
   drug_interaction_checker/
   aeb_kernel/
 sources/                 archived primary-source documents, one per citation
-tests/                   the test suite (274 functions / 285 collected cases)
+tests/                   the test suite (371 functions / 397 collected cases)
 dashboards/              dated HTML status snapshots, not auto-regenerated
 .github/workflows/       tests.yml, payloadguard.yml
 ```

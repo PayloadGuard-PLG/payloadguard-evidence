@@ -1,12 +1,23 @@
-# Handoff — read this first
+# Handoff — current state and next decisions
 
-For a new session picking this repo up cold. Answers "what is this,
-what's actually done, and what's the very next thing to do" without
-requiring you to reconstruct it from `DEVLOG.md`'s full history.
-Updated at the end of a work session, not continuously — check its own
-"Last updated" line against `DEVLOG.md`'s top entry; if `DEVLOG.md` has
-newer entries this file doesn't reflect, trust `DEVLOG.md` and update
-this file to match before relying on it further.
+**Last updated:** 2027-01-02
+
+PayloadGuard Evidence converts primary-source requirements and recorded verification results into traceability matrices. Read [README.md](README.md) for its purpose and [SYSTEM_REFERENCE.md](SYSTEM_REFERENCE.md) for the current technical reference.
+
+## Current state
+
+Current verified baseline: merged evidence PRs #82, #83 and #84. Dafny 4.11.0 (build `fcb2042d`) is checked against its bundled Z3 4.12.1 and 4.14.1; the proof matrix runs independently of the committed-capture pytest workflow. Both solver jobs verify all four main specifications: dosage 2/0, renal 7/0, DDI 2/0, AEB 6/0 (verified/errors). Dosage STP 10/0 and renal STP 52/0 reproduce under both solvers. The historical underconstrained dosage STP rejection control returns 0/2 as intended. The current test suite has 371 test functions in 45 categories (397 collected pytest cases, all passing). The dosage C5 replay reproduces all 56 records (41 killed, 15 filtered, no survivors or unclassifiable); the renal capture records 527 (304 killed, 150 filtered, 63 survivors, 10 unclassifiable). The dosage artifact index binds all 35 recorded inputs, outputs and frozen evidence by verified SHA-256 hashes.
+
+Evidence totals remain 28 requirements: 20 PROVEN (14 definitional, 6 property-bearing), 1 BOUNDED_CHECKED and 7 GAP. Canonical PROVEN is Dafny-only, with the separate C3 precondition satisfiability check and nonvacuous, completed C1 capture. Legacy captures without solver metadata remain solver-unrecorded. Four frozen contracts and their hash-bound attestation templates remain pending human ratification. The clinical SME role remains unfilled; PayloadGuard Research prepares evidence for qualified review.
+
+## Next decisions and working discipline
+
+- Prioritize the dosage case: device-level prepared residual-risk result remains Unacceptable; qualified SME review, the two severity-alone notification residual determinations and contract ratification are open. Do not convert these to completed or alter requirement strengths on the strength of green CI alone.
+- Preserve named renal and other mutation residuals, permanent tool limitations and explicit GAP rows. No recapture or specification change is needed to resolve the corrected provenance index.
+- Test changes in a separate branch, use the documented capture/generation commands, verify SHA-256 bindings and review actual CI results before merging with human approval. Current workflows are Tests, PayloadGuard and the two-job Dafny solver matrix.
+- Keep current-state prose here; dated decisions and supporting receipts belong in [DEVLOG.md](DEVLOG.md). Previous detailed handoff is preserved in [the historical revision](https://github.com/PayloadGuard-PLG/payloadguard-evidence/blob/bcf52351a98a6682c35e0a524816075c919ca846/HANDOFF.md).
+
+## Historical session notes (superseded by current state above)
 
 **Role correction, 2026-07-22 — governs every "Clinical SME" mention
 below.** Where this file (including preserved prior entries) names a
@@ -18,7 +29,7 @@ ratification. Authoritative: `RISK_MANAGEMENT_PLAN.md` Section 2; applied
 in `examples/dosage_calculator/ALARP_DETERMINATION.md`'s two-role
 sign-off (Prepared by / SME determination `_PENDING_`).
 
-**Last updated:** 2026-07-22 — **`HAZ-GIP-1.14b` (S4) risk sync +
+**Historical update:** 2026-07-22 — **`HAZ-GIP-1.14b` (S4) risk sync +
 TR 24971 citation corrections + a runnable citation-verification
 manifest landed.** `HAZ-GIP-1.14` narrowed to its kernel-proven
 delivered-dose question; its clinician-notification residual split out
@@ -1863,7 +1874,7 @@ constant at all — see `GATE_1C_AUDIT.md`'s 2026-07-09 addendum and
 ## Working conventions specific to this environment
 
 - Tests: `python -m pytest tests/ -q` — must pass before any commit.
-  214 as of this writing.
+  214 at this historical checkpoint.
 - Dafny 4.11.0 / Z3 are installed; `dafny verify <file>.dfy` works
   directly.
 - Branch workflow used this session: create a `claude/<topic>` branch
