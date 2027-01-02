@@ -23,7 +23,10 @@ test = ["pytest==9.1.1"]
 # pytest is above ("an installed CLI tool doesn't need it to run"). It is
 # pinned in requirements.txt for CI, and the audit script imports it
 # lazily and raises a clean error if it is absent.
-citations = ["pymupdf==1.28.0"]
+citations = [
+    "pymupdf==1.28.0",
+    "defusedxml==0.7.1",
+]
 
 [project.scripts]
 plg-evidence = "evidence.cli:main"
